@@ -101,31 +101,3 @@ classDiagram
 
 ### Repo GitHub
 `models/`, `classes/`, `routes/`, `views/`, `utils/`, `docs/`, `app.js`, `package.json`, `.env.example`, `README.md`. Jangan unggah `.env`, `node_modules/`, dan `hazardhunt.sqlite` (tambahkan ke `.gitignore`).
-
-### Laporan 8 bagian (susunan usulan, sesuaikan dengan templat dosen)
-1. **Pendahuluan:** latar belakang K3 dan ergonomi di dark kitchen, rumusan masalah, tujuan.
-2. **Landasan teori:** Risk Matrix, Permenaker No. 5 Tahun 2018 (NAB kebisingan), Hazard Index, NIOSH Lifting Equation, Hierarchy of Controls.
-3. **Perancangan:** diagram class, ERD, alur aplikasi, aturan game.
-4. **Implementasi OOP dan algoritma (CPMK-1):** cuplikan kode tiap class, perhitungan manual satu contoh dibandingkan dengan keluaran aplikasi.
-5. **Implementasi Sequelize, async/await, dan EJS:** screenshot lobi, game, form, results, lab, hasil export/import.
-6. **Integrasi AI (CPMK-2):** alur tombol AI, contoh prompt dan jawaban, evaluasi kualitas rekomendasi, serta **dokumentasi penggunaan AI sebagai alat bantu coding** (tabel: tugas, alat AI, prompt singkat, bagian yang diperbaiki sendiri, cara memverifikasi).
-7. **Pengujian dan hasil:** skenario uji tiap rumus (nilai harapan vs hasil), uji CRUD, uji export/import, uji kegagalan API AI.
-8. **Penutup:** kesimpulan, keterbatasan, saran, tautan repo dan video.
-
-### Video 5 sampai 10 menit (usulan 9 menit, bobot CPMK-1 dan CPMK-2 seimbang)
-| Waktu | Isi |
-|---|---|
-| 0:00 – 0:45 | Pembukaan, masalah K3 di dark kitchen, ringkasan fitur |
-| 0:45 – 2:15 | Demo game: klik bahaya, jawab soal, pilih pengendalian, skor |
-| 2:15 – 5:00 | **CPMK-1:** class dan inheritance, rumus tiap algoritma, demo satu perhitungan dan Pareto |
-| 5:00 – 6:15 | Sequelize + relasi, CRUD Inspeksi, export/import `fs.promises`, layout EJS |
-| 6:15 – 8:30 | **CPMK-2:** tombol Analisis dengan AI, isi prompt, hasil rekomendasi, cara AI dipakai saat coding |
-| 8:30 – 9:00 | Penutup dan kesimpulan |
-
-## 6. Daftar periksa akhir
-- [ ] `npm install` dan `npm start` berjalan dari repo bersih
-- [ ] Setiap rumus sudah diuji dengan hitungan manual
-- [ ] CRUD Inspeksi dan Stasiun berfungsi, export/import CSV dan JSON berfungsi
-- [ ] Tombol AI menampilkan rekomendasi (API key terisi, tidak ikut ter-commit)
-- [ ] Diagram class dan ERD ada di laporan, screenshot semua halaman EJS
-- [ ] Bagian AI dan algoritma sama kuat di laporan dan video
