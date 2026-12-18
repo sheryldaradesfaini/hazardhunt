@@ -1,0 +1,285 @@
+<style>
+
+  #scenewrap { position:relative; }
+  #pemuat3d { display:none; position:absolute; inset:0; z-index:3; flex-direction:column; align-items:center; justify-content:center; gap:.7rem; background:<%= lv.tema.dinding %>; color:#b8c6cf; font-weight:600; }
+  #scenewrap.muat3d #pemuat3d { display:flex; }
+  #scenewrap.muat3d #scene { visibility:hidden; }
+  .spin3d { width:34px; height:34px; border:4px solid rgba(255,255,255,.15); border-top-color:var(--signal); border-radius:50%; animation:putar 0.8s linear infinite; }
+  :root { --signal:#ffc83d; --ok:#3ddc97; --bad:#ff4d5e; --panel:#18232c; --line:#2b3b47; }
+  * { box-sizing:border-box; }
+  .hud { display:flex; flex-wrap:wrap; gap:.8rem 1.4rem; align-items:center; padding:.7rem 1.2rem; background:#0b1015; border-bottom:3px solid <%= lv.tema.aksen %>; position:sticky; top:0; z-index:5; }
+  .hud .judul { font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:1.15rem; }
+  .hud small { color:#8ea0ac; display:block; line-height:1; margin-bottom:2px; }
+  .hud b { font-size:1.15rem; }
+  .waktu { flex:1; min-width:160px; }
+  .bar { height:10px; background:#1f2d37; border-radius:6px; overflow:hidden; }
+  .bar i { display:block; height:100%; width:100%; background:var(--ok); transition:width .25s linear, background .3s; }
+  .btnx { background:transparent; color:var(--signal); border:1px solid var(--signal); border-radius:8px; padding:.35rem .7rem; font-weight:600; cursor:pointer; }
+  .btnx:hover { background:rgba(255,200,61,.12); }
+  .main { display:grid; grid-template-columns:minmax(0,1fr) 370px; gap:1rem; padding:1rem; max-width:1400px; margin:0 auto; }
+  @media (max-width: 960px) { .main { grid-template-columns:1fr; } }
+  #scenewrap { border-radius:16px; overflow:hidden; border:2px solid var(--line); background:#000; }
+  #scene { display:block; width:100%; height:auto; }
+  #scene3d:not([hidden]) { display:block; width:100%; aspect-ratio:900/520; }
+  #scene3d canvas { display:block; width:100%; height:100%; touch-action:manipulation; }
+  #scenewrap.shake { animation:shake .4s; }
+  @keyframes shake { 20%{transform:translateX(-8px)} 40%{transform:translateX(8px)} 60%{transform:translateX(-5px)} 80%{transform:translateX(5px)} }
+  .obj { cursor:pointer; }
+  .pop { transition:transform .15s, filter .15s; transform-box:fill-box; transform-origin:center bottom; }
+  .obj:hover .pop { transform:scale(1.1); filter:drop-shadow(0 0 8px var(--signal)); }
+  .ring { display:none; fill:none; stroke:var(--signal); stroke-width:3; stroke-dasharray:6 6; }
+  .found .ring { display:block; animation:putar 8s linear infinite; transform-box:fill-box; transform-origin:center; }
+  .done .ring { display:block; stroke:var(--ok); stroke-dasharray:none; animation:none; }
+  .done .pop { opacity:.65; }
+  .tanda { display:none; font-size:22px; }
+  .done .tanda { display:block; }
+  .hint .ring { display:block; stroke:var(--bad); stroke-width:4; animation:denyut .7s infinite; }
+  @keyframes putar { to { transform:rotate(360deg); } }
+  @keyframes denyut { 50% { opacity:.25; } }
+  .panel { background:var(--panel); border:2px solid var(--line); border-radius:16px; padding:1.1rem 1.2rem; align-self:start; position:sticky; top:74px; max-height:calc(100vh - 90px); overflow:auto; }
+  .panel h3 { font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:1.3rem; margin:.2rem 0 .4rem; }
+  .panel p { color:#b8c6cf; margin:.4rem 0; }
+  .chip { display:inline-block; font-size:.78rem; padding:.1rem .55rem; border-radius:20px; background:rgba(255,200,61,.15); color:var(--signal); font-weight:600; }
+  .panel table { width:100%; margin:.6rem 0; border-collapse:collapse; }
+  .panel td { padding:.3rem .1rem; border-bottom:1px solid var(--line); font-size:.94rem; }
+  .panel td:last-child { text-align:right; font-weight:600; }
+  .panel input[type=number] { width:100%; padding:.55rem .7rem; border-radius:10px; border:2px solid var(--line); background:#0f171d; color:#fff; font-size:1.1rem; }
+  .panel input[type=number]:focus { outline:none; border-color:var(--signal); }
+  .tombol { width:100%; margin-top:.7rem; padding:.65rem; border:0; border-radius:10px; font-weight:700; background:var(--signal); color:#10171d; cursor:pointer; font-size:1rem; }
+  .tombol:disabled { opacity:.4; cursor:not-allowed; }
+  .umpan { margin-top:.7rem; padding:.6rem .8rem; border-radius:10px; font-size:.95rem; }
+  .umpan.ok { background:rgba(61,220,151,.14); color:#8cf0c3; }
+  .umpan.no { background:rgba(255,77,94,.14); color:#ff9aa5; }
+  .umpan.info { background:#0f171d; color:#b8c6cf; }
+  .kontrol { display:flex; gap:.6rem; align-items:flex-start; padding:.55rem .6rem; border:2px solid var(--line); border-radius:10px; margin:.4rem 0; cursor:pointer; }
+  .kontrol:has(input:checked) { border-color:var(--signal); background:rgba(255,200,61,.07); }
+  .kontrol small { color:#8ea0ac; display:block; }
+  .daftar { list-style:none; padding:0; margin:.6rem 0 0; }
+  .daftar li { padding:.35rem 0; color:#8ea0ac; border-bottom:1px solid var(--line); }
+  .daftar li.ada { color:#fff; }
+  #toast { position:fixed; left:50%; bottom:28px; transform:translate(-50%,30px); background:#0b1015; border:2px solid var(--line); padding:.7rem 1.1rem; border-radius:12px; opacity:0; pointer-events:none; transition:.25s; z-index:20; max-width:90vw; }
+  #toast.show { opacity:1; transform:translate(-50%,0); }
+  #toast.bad { border-color:var(--bad); }
+  #toast.good { border-color:var(--ok); }
+  @media (prefers-reduced-motion: reduce) { .found .ring, .hint .ring, #scenewrap.shake { animation:none; } }
+</style>
+
+<div class="hud">
+  <div><div class="judul"><%= lv.nama %></div><small>Pemain: <%= s.pemain %></small></div>
+  <div class="waktu"><small>Waktu <span id="wk"></span></small><div class="bar"><i id="wbar"></i></div></div>
+  <div><small>Nyawa</small><b id="hearts"></b></div>
+  <div><small>Skor</small><b id="skor">0</b></div>
+  <div><small>Anggaran</small><b id="anggaran">0</b></div>
+  <div><small>Bahaya tertangani</small><b id="progres"></b></div>
+  <button class="btnx" id="btnHint">Petunjuk (-25)</button>
+</div>
+
+<div class="main">
+  <div id="scenewrap">
+    <svg id="scene" viewBox="0 0 900 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ilustrasi <%= lv.nama %>">
+      <defs>
+        <pattern id="ubin" width="45" height="45" patternUnits="userSpaceOnUse"><rect width="45" height="45" fill="none"/><path d="M45 0H0V45" fill="none" stroke="#fff" stroke-opacity=".08" stroke-width="2"/></pattern>
+        <pattern id="strip" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="12" height="24" fill="#ffc83d"/><rect x="12" width="12" height="24" fill="#10171d"/></pattern>
+        <linearGradient id="lantai" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="<%= lv.tema.lantai %>"/><stop offset="1" stop-color="#05080b"/></linearGradient>
+        <linearGradient id="meja" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9bac4"/><stop offset="1" stop-color="#6c808c"/></linearGradient>
+        <radialGradient id="cahaya" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#fff6d6" stop-opacity=".55"/><stop offset="1" stop-color="#fff6d6" stop-opacity="0"/></radialGradient>
+        <radialGradient id="vinyet" cx=".5" cy=".5" r=".75"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".6"/></radialGradient>
+      </defs>
+      <rect width="900" height="410" fill="<%= lv.tema.dinding %>"/>
+      <rect width="900" height="410" fill="url(#ubin)"/>
+      <rect y="150" width="900" height="6" fill="#000" opacity=".25"/>
+      <!-- lampu -->
+      <% [150, 450, 750].forEach(x => { %>
+      <polygon points="<%= x-18 %>,14 <%= x+18 %>,14 <%= x+170 %>,360 <%= x-170 %>,360" fill="url(#cahaya)" opacity=".7"/>
+      <rect x="<%= x-30 %>" y="0" width="60" height="14" rx="4" fill="#cfd8dd"/>
+      <% }) %>
+      <!-- kap exhaust -->
+      <polygon points="560,0 840,0 800,64 600,64" fill="#8ea2ad"/><polygon points="600,64 800,64 800,74 600,74" fill="#5d707b"/>
+      <!-- dekor -->
+      <% lv.dekor.forEach(([e, x, y, sz]) => { %><text x="<%= x %>" y="<%= y %>" font-size="<%= sz %>" text-anchor="middle" dominant-baseline="central" opacity=".8"><%= e %></text><% }) %>
+      <!-- meja dan lantai -->
+      <rect y="335" width="900" height="16" fill="url(#meja)"/>
+      <rect y="351" width="900" height="56" fill="#33444f"/>
+      <% for (let i = 0; i < 9; i++) { %><rect x="<%= 14 + i*100 %>" y="360" width="86" height="40" rx="3" fill="#2a3a44" stroke="#0e161c"/><circle cx="<%= 90 + i*100 %>" cy="380" r="3" fill="#9fb1ba"/><% } %>
+      <rect y="407" width="900" height="9" fill="url(#strip)"/>
+      <rect y="416" width="900" height="104" fill="url(#lantai)"/>
+      <% [-300,0,200,400,600,800,1100,1400].forEach(x => { %><line x1="450" y1="400" x2="<%= x %>" y2="520" stroke="#fff" stroke-opacity=".05"/><% }) %>
+
+      <!-- objek -->
+      <% hot.forEach(h => { %>
+      <g class="obj" data-id="<%= h.id %>" transform="translate(<%= h.x %>,<%= h.y %>)">
+        <ellipse cx="0" cy="<%= h.s*0.52 %>" rx="<%= h.s*0.45 %>" ry="7" fill="#000" opacity=".35"/>
+        <g class="pop"><text x="0" y="0" font-size="<%= h.s %>" text-anchor="middle" dominant-baseline="central"><%= h.emoji %></text></g>
+        <circle class="ring" cx="0" cy="0" r="<%= h.s*0.68 %>"/>
+        <text class="tanda" x="<%= h.s*0.45 %>" y="<%= -h.s*0.45 %>" text-anchor="middle">✅</text>
+        <circle cx="0" cy="0" r="<%= h.s*0.62 %>" fill="transparent"/>
+      </g>
+      <% }) %>
+      <rect width="900" height="520" fill="url(#vinyet)" pointer-events="none"/>
+    </svg>
+    <!-- scene isometrik 3D: diisi oleh /js/scene3d.js, menggantikan SVG di atas kalau level punya model 3D dan WebGL tersedia -->
+    <div id="scene3d" hidden></div>
+    <div id="pemuat3d"><div class="spin3d"></div>Memuat dapur 3D...</div>
+  </div>
+
+  <aside class="panel" id="panel" aria-live="polite"></aside>
+</div>
+<div id="toast"></div>
+
+<script>
+  const SID = <%= s.id %>, EF = <%- JSON.stringify(efek) %>, WAKTU = <%= lv.waktu %>;
+  let S = <%- JSON.stringify(state) %>;
+  let deadline = Date.now() + S.waktuSisa * 1000, sibuk = false, pindah = false;
+  const $ = (i) => document.getElementById(i);
+  const esc = (t) => String(t).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+
+  async function api(p, b) {
+    const r = await fetch('/sesi/' + SID + '/' + p, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b || {}) });
+    return r.json();
+  }
+  function toast(t, tipe) { const e = $('toast'); e.textContent = t; e.className = 'show ' + (tipe || ''); clearTimeout(toast.t); toast.t = setTimeout(() => (e.className = ''), 2800); }
+  function hud() {
+    $('hearts').textContent = '❤️'.repeat(S.nyawa) + '🖤'.repeat(Math.max(0, 3 - S.nyawa));
+    $('skor').textContent = S.skor; $('anggaran').textContent = S.anggaran;
+    $('progres').textContent = Object.keys(S.selesai).length + '/' + S.total;
+  }
+  function tandai() {
+    document.querySelectorAll('.obj').forEach((g) => {
+      const id = g.dataset.id;
+      g.classList.toggle('found', S.ditemukan.includes(id) && !S.selesai[id]);
+      g.classList.toggle('done', !!S.selesai[id]);
+    });
+    if (window.Scene3D) Scene3D.mark(S);
+  }
+  function pakai(n) { if (!n) return; S = n; deadline = Date.now() + n.waktuSisa * 1000; hud(); tandai(); }
+  function ke(url, tunda) { pindah = true; setTimeout(() => (location.href = url), tunda || 0); }
+
+  setInterval(() => {
+    const sisa = Math.max(0, (deadline - Date.now()) / 1000);
+    $('wk').textContent = Math.floor(sisa / 60) + ':' + String(Math.floor(sisa % 60)).padStart(2, '0');
+    const w = $('wbar'); w.style.width = (sisa / WAKTU * 100) + '%';
+    w.style.background = sisa < WAKTU * 0.2 ? 'var(--bad)' : sisa < WAKTU * 0.5 ? 'var(--signal)' : 'var(--ok)';
+    if (sisa <= 0 && !pindah) { pindah = true; api('selesai').then((r) => (location.href = r.redirect)); }
+  }, 250);
+
+  function idle() {
+    const n = Object.keys(S.selesai).length;
+    $('panel').innerHTML = `<span class="chip">Misi</span><h3>Temukan semua bahaya</h3>
+      <p>Ada ${S.total} bahaya tersembunyi di ${esc(<%- JSON.stringify(lv.nama) %>)}. Klik benda yang mencurigakan. Benda yang aman akan mengurangi satu nyawa.</p>
+      <ul class="daftar"><li class="${n >= 1 ? 'ada' : ''}">Temukan bahayanya</li><li>Hitung tingkat risikonya dengan rumus</li><li>Pilih pengendalian sesuai anggaran</li></ul>
+      <div class="umpan info">Tertangani ${n} dari ${S.total}. Pengendalian yang lebih tinggi di hierarki memberi poin lebih besar.</div>`;
+  }
+
+  async function klik(id) {
+    if (sibuk || pindah) return;
+    sibuk = true;
+    try {
+      const r = await api('klik', { id });
+      if (r.error) return toast(r.error, 'bad');
+      if (r.redirect && !r.state) return ke(r.redirect);
+      pakai(r.state);
+      if (r.ok === false) {
+        $('scenewrap').classList.remove('shake'); void $('scenewrap').offsetWidth; $('scenewrap').classList.add('shake');
+        toast(r.pesan, 'bad');
+        if (r.redirect) ke(r.redirect, 1500);
+        return;
+      }
+      if (r.sudahSelesai) return toast(r.nama + ' sudah ditangani', 'good');
+      if (r.sudahJawab) return kendali(r);
+      soal(r);
+    } finally { sibuk = false; }
+  }
+
+  function soal(r) {
+    const q = r.soal;
+    $('panel').innerHTML = `<span class="chip">${esc(r.kategori)}</span><h3>${esc(r.nama)}</h3><p><b>${esc(r.bahaya)}</b>. ${esc(r.ket)}</p>
+      <table>${q.data.map(([a, b]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</table>
+      <label for="jw"><b>${esc(q.tanya)}</b></label><input id="jw" type="number" step="any" inputmode="decimal" autofocus>
+      <button class="tombol" id="cek">Cek jawaban</button><div id="umpan"></div>`;
+    const kirim = async () => {
+      const v = $('jw').value; if (v === '') return;
+      $('cek').disabled = true;
+      const j = await api('jawab', { id: r.id, jawaban: v });
+      if (j.redirect) return ke(j.redirect);
+      if (j.error) { toast(j.error, 'bad'); $('cek').disabled = false; return; }
+      pakai(j.state);
+      const u = $('umpan');
+      if (j.benar) {
+        u.className = 'umpan ok'; u.innerHTML = 'Tepat. ' + esc(j.penjelasan);
+        $('cek').textContent = 'Pilih pengendalian'; $('cek').disabled = false;
+        $('cek').onclick = () => kendali({ id: r.id, nama: r.nama, bahaya: r.bahaya, risk: j.risk, penjelasan: j.penjelasan });
+      } else if (j.selesaiSoal) {
+        u.className = 'umpan no'; u.innerHTML = 'Jawaban yang benar adalah ' + j.kunci + '. ' + esc(j.penjelasan);
+        $('cek').textContent = 'Lanjut ke pengendalian'; $('cek').disabled = false;
+        $('cek').onclick = () => kendali({ id: r.id, nama: r.nama, bahaya: r.bahaya, risk: j.risk, penjelasan: j.penjelasan });
+      } else {
+        u.className = 'umpan no'; u.innerHTML = 'Belum tepat (percobaan ' + j.percobaan + ' dari 3).' + (j.rumus ? '<br><br><b>Rumus:</b> ' + esc(j.rumus) : '');
+        $('cek').disabled = false;
+      }
+    };
+    $('cek').onclick = kirim;
+    $('jw').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('cek').onclick(); });
+    $('jw').focus();
+  }
+
+  function kendali(r) {
+    const urut = Object.entries(EF).sort((a, b) => b[1].tingkat - a[1].tingkat);
+    $('panel').innerHTML = `<span class="chip">Hierarchy of Controls</span><h3>${esc(r.nama)}</h3><p>${esc(r.penjelasan)}</p>
+      <p>Risiko awal <b>${r.risk.skor}</b> (${esc(r.risk.kategori)}). Anggaran tersisa <b>${S.anggaran}</b>.</p>
+      ${urut.map(([k, l]) => `<label class="kontrol"><input type="checkbox" value="${k}"><span><b>${esc(l.label)}</b><small>biaya ${l.biaya}, menurunkan risiko ${Math.round(l.efek * 100)}%</small></span></label>`).join('')}
+      <div class="umpan info" id="prev"></div><button class="tombol" id="terap">Terapkan pengendalian</button>`;
+    const hitung = () => {
+      const pilih = [...document.querySelectorAll('.kontrol input:checked')].map((x) => x.value);
+      const biaya = pilih.reduce((t, k) => t + EF[k].biaya, 0);
+      const sisa = pilih.reduce((t, k) => t * (1 - EF[k].efek), 1);
+      $('prev').innerHTML = `Biaya ${biaya} dari ${S.anggaran}. Perkiraan risiko residual <b>${(r.risk.skor * sisa).toFixed(1)}</b> (turun ${Math.round((1 - sisa) * 100)}%).`;
+      $('terap').disabled = biaya > S.anggaran;
+      if (biaya > S.anggaran) $('prev').innerHTML += '<br>Anggaran tidak cukup.';
+      return pilih;
+    };
+    document.querySelectorAll('.kontrol input').forEach((x) => x.addEventListener('change', hitung));
+    hitung();
+    $('terap').onclick = async () => {
+      const pilih = hitung(); $('terap').disabled = true;
+      const j = await api('kendali', { id: r.id, kontrol: pilih });
+      if (j.redirect && !j.game) return ke(j.redirect);
+      if (j.error) { toast(j.error, 'bad'); return; }
+      pakai(j.state);
+      const g = j.game;
+      $('panel').innerHTML = `<span class="chip">Hasil pengendalian</span><h3>${esc(r.nama)} tertangani</h3>
+        <div class="umpan ok">Risiko turun dari <b>${r.risk.skor}</b> menjadi <b>${g.residual}</b> (turun ${g.penurunan}%).<br>Poin pengendalian +${g.skor}${g.penurunan >= 70 ? ', bonus +50' : ''}. ${'★'.repeat(g.bintang)}</div>
+        ${j.redirect ? '<p>Semua bahaya tertangani. Menghitung hasil level...</p>' : '<button class="tombol" id="lanjut">Lanjut mencari</button>'}`;
+      if (j.redirect) ke(j.redirect, 2200); else $('lanjut').onclick = idle;
+    };
+  }
+
+  document.querySelectorAll('.obj').forEach((g) => g.addEventListener('click', () => klik(g.dataset.id)));
+  $('btnHint').onclick = async () => {
+    const r = await api('petunjuk');
+    if (r.redirect) return ke(r.redirect);
+    if (r.error) return toast(r.error, 'bad');
+    pakai(r.state);
+    const g = document.querySelector('.obj[data-id="' + r.id + '"]'); g.classList.add('hint');
+    setTimeout(() => g.classList.remove('hint'), 3500);
+    if (window.Scene3D) Scene3D.hint(r.id, 3500);
+  };
+  hud(); tandai(); idle();
+</script>
+
+<!-- Scene 3D: data untuk /js/scene3d.js. Kalau file itu tidak termuat, SVG di atas tetap dipakai. -->
+<script>window.__SCENE3D = { nama: <%- JSON.stringify(lv.nama) %>, tema: <%- JSON.stringify(lv.tema) %>, ids: <%- JSON.stringify(hot.map((h) => h.id)) %> };</script>
+<script>
+  (function () {
+    const ADA_3D = ['penggorengan', 'dapur-panas', 'pengemasan', 'gudang'];
+    if (!ADA_3D.includes(<%- JSON.stringify(lv.kode) %>)) return;
+    try { const c = document.createElement('canvas'); if (!(c.getContext('webgl2') || c.getContext('webgl'))) return; } catch (e) { return; }
+    const wrap = document.getElementById('scenewrap'), s3 = document.getElementById('scene3d');
+    wrap.classList.add('muat3d');
+    let t;
+    const siap = () => { wrap.classList.remove('muat3d'); obs.disconnect(); clearTimeout(t); };
+    const obs = new MutationObserver(() => { if (!s3.hidden) siap(); });
+    obs.observe(s3, { attributes: true, attributeFilter: ['hidden', 'style', 'class'] });
+    t = setTimeout(siap, 5000);
+  })();
+</script>
+<script type="module" src="/js/scene3d.js"></script>

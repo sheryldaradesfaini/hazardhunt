@@ -1,0 +1,37 @@
+<form method="post" action="<%= aksi %>" class="card p-4">
+  <h4 class="mb-3"><%= judul %></h4>
+  <div class="row g-3">
+    <div class="col-md-6"><label class="form-label">Stasiun</label>
+      <select name="stasiunId" class="form-select" required>
+        <% stasiun.forEach(s => { %><option value="<%= s.id %>" <%= i.stasiunId == s.id ? 'selected' : '' %>><%= s.nama %></option><% }) %>
+      </select></div>
+    <div class="col-md-6"><label class="form-label">Bahaya utama</label>
+      <select name="bahayaId" class="form-select" required>
+        <% bahaya.forEach(b => { %><option value="<%= b.id %>" <%= i.bahayaId == b.id ? 'selected' : '' %>><%= b.nama %> (<%= b.kategori %>)</option><% }) %>
+      </select></div>
+
+    <div class="col-md-6"><label class="form-label">Likelihood (1-5)</label><input type="number" min="1" max="5" name="likelihood" class="form-control" value="<%= i.likelihood %>" required></div>
+    <div class="col-md-6"><label class="form-label">Severity (1-5)</label><input type="number" min="1" max="5" name="severity" class="form-control" value="<%= i.severity %>" required></div>
+
+    <div class="col-md-6"><label class="form-label">Kebisingan (dB:jam, pisahkan koma)</label>
+      <input name="noiseInput" class="form-control" placeholder="90:4,95:1" value="<%= i.noiseInput || '' %>"></div>
+    <div class="col-md-6"><label class="form-label">Paparan (konsentrasi:NAB, pisahkan koma)</label>
+      <input name="paparanInput" class="form-control" placeholder="10:50,5:25" value="<%= i.paparanInput || '' %>"></div>
+
+    <div class="col-12"><hr><b>NIOSH Lifting Equation</b> <small class="text-muted">(kosongkan jika tidak ada pengangkatan)</small></div>
+    <% [['beban','Beban (kg)'],['h','H jarak horizontal (cm)'],['v','V tinggi tangan (cm)'],['d','D jarak vertikal (cm)'],['a','A sudut putar (derajat)'],['fm','FM frekuensi (0-1)'],['cm','CM kopling (0-1)']].forEach(([k,l]) => { %>
+    <div class="col-md-3"><label class="form-label"><%= l %></label><input type="number" step="any" name="<%= k %>" class="form-control" value="<%= i[k] ?? '' %>"></div>
+    <% }) %>
+
+    <div class="col-12"><hr><b>Pengendalian (Hierarchy of Controls)</b></div>
+    <div class="col-12">
+      <% const dipilih = (i.kontrol || '').split(','); Object.entries(levels).forEach(([k, l]) => { %>
+      <div class="form-check form-check-inline">
+        <input class="form-check-input" type="checkbox" name="kontrol" value="<%= k %>" id="k<%= k %>" <%= dipilih.includes(k) ? 'checked' : '' %>>
+        <label class="form-check-label" for="k<%= k %>"><%= l.label %></label>
+      </div>
+      <% }) %>
+    </div>
+  </div>
+  <div class="mt-4"><button class="btn btn-warning">Hitung &amp; Simpan</button> <a href="/lab" class="btn btn-link">Batal</a></div>
+</form>

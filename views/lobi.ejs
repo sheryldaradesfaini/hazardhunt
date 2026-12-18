@@ -1,0 +1,53 @@
+<style>
+  .hero { background:var(--ink); color:#fff; border-radius:20px; padding:2.2rem 2rem; position:relative; overflow:hidden; }
+  .hero h1 { font-weight:800; font-size:2.4rem; }
+  .hero::after { content:'⚠'; position:absolute; right:2rem; top:-1.2rem; font-size:10rem; color:rgba(255,200,61,.13); }
+  .lv { border:0; border-radius:16px; overflow:hidden; background:#fff; height:100%; }
+  .lv .kepala { padding:1.1rem 1.2rem; color:#fff; }
+  .lv.kunci { opacity:.55; filter:grayscale(.6); }
+  .lv h5 { font-weight:800; margin:0; }
+</style>
+
+<div class="hero mb-4">
+  <h1>Temukan bahayanya sebelum bahaya menemukan pekerjanya.</h1>
+  <p class="mb-3" style="max-width:620px;color:#b8c6cf">Anda petugas K3 di sebuah dark kitchen. Klik benda yang mencurigakan, hitung tingkat risikonya dengan rumus K3 yang benar, lalu pilih pengendalian dengan anggaran terbatas. Salah klik mengurangi nyawa.</p>
+  <form method="get" class="d-flex gap-2" style="max-width:460px">
+    <input name="pemain" id="pemain" class="form-control" placeholder="Nama pemain" value="<%= pemain %>" maxlength="20" required>
+    <button class="btn btn-warning fw-semibold">Simpan nama</button>
+  </form>
+</div>
+
+<% if (!pemain) { %>
+  <p class="text-muted">Isi nama pemain dulu untuk membuka level dan menyimpan skor.</p>
+<% } %>
+
+<div class="row g-3">
+  <% level.forEach(({ lv, terbaik, terbuka }) => { const buka = pemain && terbuka; %>
+  <div class="col-md-6">
+    <div class="lv shadow-sm <%= buka ? '' : 'kunci' %>">
+      <div class="kepala" style="background:<%= lv.tema.dinding %>;border-bottom:4px solid <%= lv.tema.aksen %>">
+        <small>Level <%= lv.urutan %></small>
+        <h5><%= lv.nama %></h5>
+      </div>
+      <div class="p-3">
+        <p class="mb-2"><%= lv.deskripsi %></p>
+        <p class="small text-muted mb-3">Waktu <%= lv.waktu %> detik, anggaran <%= lv.anggaran %>, <%= lv.hotspot.filter(h => h.hazard).length %> bahaya tersembunyi.</p>
+        <% if (terbaik) { %><p class="mb-2"><b>Skor terbaik <%= terbaik.skor %></b> <span style="color:#e0a400"><%- '&#9733;'.repeat(terbaik.bintang) %></span></p><% } %>
+        <% if (buka) { %>
+          <form method="post" action="/main/<%= lv.kode %>"><input type="hidden" name="pemain" value="<%= pemain %>"><button class="btn btn-dark w-100">Mulai level</button></form>
+        <% } else { %>
+          <button class="btn btn-outline-secondary w-100" disabled><%= pemain ? 'Selesaikan level sebelumnya' : 'Isi nama pemain' %></button>
+        <% } %>
+      </div>
+    </div>
+  </div>
+  <% }) %>
+</div>
+<script>
+  // Ingat nama pemain di browser
+  const p = new URLSearchParams(location.search).get('pemain');
+  try {
+    if (p) localStorage.setItem('hh_pemain', p);
+    else if (localStorage.getItem('hh_pemain')) location.replace('/?pemain=' + encodeURIComponent(localStorage.getItem('hh_pemain')));
+  } catch (e) {}
+</script>

@@ -1,0 +1,6 @@
+node_modules/
+.env
+hazardhunt.sqlite
+exports/
+hazardhunt.sqlite-*
+gabungan.txt

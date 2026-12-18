@@ -1,0 +1,18 @@
+.ai-out { display:flex; flex-direction:column; gap:.75rem; animation:aiMasuk .35s ease; }
+.ai-sec { --c:#ff8a2b; background:#f6f8f9; border-left:5px solid var(--c); border-radius:12px; padding:.9rem 1rem; }
+.ai-head { display:flex; align-items:center; gap:.6rem; font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:1.05rem; color:#10171d; margin-bottom:.5rem; }
+.ai-badge { flex:none; width:1.7rem; height:1.7rem; border-radius:50%; background:var(--c); color:#fff; display:inline-flex; align-items:center; justify-content:center; font-size:.9rem; }
+.ai-sec p { margin:0 0 .5rem; line-height:1.6; color:#26343e; }
+.ai-sec p:last-child, .ai-sec ul:last-child, .ai-sec ol:last-child { margin-bottom:0; }
+.ai-ul, .ai-ol { margin:0 0 .5rem; padding:0; list-style:none; counter-reset:n; }
+.ai-sec li { position:relative; padding:.45rem .6rem .45rem 2.1rem; margin-bottom:.4rem; background:#fff; border-radius:8px; line-height:1.55; color:#26343e; box-shadow:0 1px 2px rgba(16,23,29,.06); }
+.ai-ul li::before { content:''; position:absolute; left:.8rem; top:1rem; width:.5rem; height:.5rem; border-radius:50%; background:var(--c); }
+.ai-ol li { counter-increment:n; }
+.ai-ol li::before { content:counter(n); position:absolute; left:.55rem; top:.5rem; width:1.15rem; height:1.15rem; border-radius:50%; background:var(--c); color:#fff; font-size:.7rem; font-weight:700; display:flex; align-items:center; justify-content:center; }
+.ai-sec strong { color:#10171d; }
+.ai-sec code { background:#e9eef1; padding:0 .3rem; border-radius:4px; }
+.ai-loading { display:flex; align-items:center; gap:.7rem; padding:.9rem 1rem; background:#fff8e1; border-radius:12px; color:#6b5200; }
+.ai-spin { width:1.1rem; height:1.1rem; border:3px solid #ffd54f; border-top-color:#f59f00; border-radius:50%; animation:aiPutar .8s linear infinite; }
+.ai-err { padding:.8rem 1rem; background:#ffecee; border-left:5px solid #e63946; border-radius:12px; color:#8a1c28; }
+@keyframes aiPutar { to { transform:rotate(360deg); } }
+@keyframes aiMasuk { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }

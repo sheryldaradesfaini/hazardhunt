@@ -1,0 +1,11 @@
+<h3 class="mb-3">Papan skor</h3>
+<div class="card p-3">
+  <% if (!papan.length) { %><p class="text-muted mb-0">Belum ada yang menyelesaikan level. Jadilah yang pertama.</p><% } else { %>
+  <table class="table align-middle mb-0">
+    <thead><tr><th>#</th><th>Pemain</th><th>Level</th><th>Skor</th><th>Bintang</th></tr></thead>
+    <% papan.forEach((p, i) => { %>
+    <tr><td><%= i + 1 %></td><td><%= p.pemain %></td><td><%= p.Stasiun ? p.Stasiun.nama : '-' %></td><td><b><%= p.skor %></b></td><td style="color:#e0a400"><%- '&#9733;'.repeat(p.bintang) %></td></tr>
+    <% }) %>
+  </table>
+  <% } %>
+</div>

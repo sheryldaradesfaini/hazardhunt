@@ -1,0 +1,79 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4 class="mb-0">Hasil Misi: <%= i.Stasiun ? i.Stasiun.nama : '-' %> &mdash; <%= i.Bahaya ? i.Bahaya.nama : '-' %></h4>
+  <a href="/lab" class="btn btn-outline-dark btn-sm">Kembali ke Lab</a>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-md-3"><div class="card kartu-skor p-3"><small>Skor risiko</small><div class="fs-4 fw-bold"><%= hasil.risk.skor %> (<%= hasil.risk.kategori %>)</div></div></div>
+  <% if (hasil.noise) { %><div class="col-md-3"><div class="card kartu-skor p-3"><small>Dosis kebisingan</small><div class="fs-4 fw-bold"><%= hasil.noise.dosis %>%</div><small>TWA <%= hasil.noise.twa %> dBA</small></div></div><% } %>
+  <% if (hasil.hazard) { %><div class="col-md-3"><div class="card kartu-skor p-3"><small>Hazard Index</small><div class="fs-4 fw-bold"><%= hasil.hazard.hi %></div><small><%= hasil.hazard.melebihi ? 'Melebihi batas' : 'Di bawah batas' %></small></div></div><% } %>
+  <% if (hasil.niosh) { %><div class="col-md-3"><div class="card kartu-skor p-3"><small>Lifting Index</small><div class="fs-4 fw-bold"><%= hasil.niosh.li %></div><small>RWL <%= hasil.niosh.rwl %> kg</small></div></div><% } %>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card p-3 mb-3">
+      <h5>Peta Risk Matrix</h5>
+      <table class="matriks table-bordered mx-auto">
+        <% for (let l = 5; l >= 1; l--) { %><tr>
+          <th class="px-2">L<%= l %></th>
+          <% for (let s = 1; s <= 5; s++) { const v = l * s; const w = v >= 17 ? '#e63946' : v >= 10 ? '#f4a261' : v >= 5 ? '#ffd166' : '#8ecf8e'; %>
+          <td style="background:<%= w %>" class="<%= (l == i.likelihood && s == i.severity) ? 'pilih' : '' %>"><%= v %></td>
+          <% } %></tr><% } %>
+        <tr><th></th><% for (let s = 1; s <= 5; s++) { %><th>S<%= s %></th><% } %></tr>
+      </table>
+    </div>
+    <div class="card p-3">
+      <h5>Rasio terhadap Batas (100% = batas)</h5>
+      <canvas id="rasio" height="150"></canvas>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card p-3 mb-3">
+      <h5>Hierarchy of Controls &amp; Skor Game</h5>
+      <p class="mb-1">Risiko awal <b><%= hasil.risk.skor %></b> &rarr; risiko residual <b><%= hasil.game.residual %></b> (turun <%= hasil.game.penurunan %>%)</p>
+      <p class="mb-1">Pengendalian: <%= hasil.game.dipilih.length ? hasil.game.dipilih.map(k => levels[k].label).join(', ') : 'belum dipilih' %></p>
+      <p class="mb-0 fs-5">Skor misi: <b><%= hasil.game.skor %></b> <span style="color:#ffb703"><%- '&#9733;'.repeat(hasil.game.bintang) %></span></p>
+    </div>
+    <div class="card p-3 mb-3">
+      <h5>Pareto Bahaya di Stasiun Ini</h5>
+      <small class="text-muted">Dari <%= stat.n %> inspeksi: rata-rata skor <%= stat.rata %>, simpangan baku <%= stat.sd %>.</small>
+      <canvas id="pareto" height="150"></canvas>
+    </div>
+    <div class="card p-3">
+      <h5>Rekomendasi AI</h5>
+      <button id="btnAi" class="btn btn-warning mb-2">Analisis dengan AI</button>
+      <div id="hasilAi" class="text-muted">Tekan tombol untuk meminta rekomendasi perbaikan.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const H = <%- JSON.stringify(hasil) %>;
+  window.addEventListener('load', () => {
+    const lab = ['Risk Matrix'], val = [H.risk.skor / 10 * 100];
+    if (H.noise) { lab.push('Dosis kebisingan'); val.push(H.noise.dosis); }
+    if (H.hazard) { lab.push('Hazard Index'); val.push(H.hazard.hi * 100); }
+    if (H.niosh) { lab.push('Lifting Index'); val.push(H.niosh.li * 100); }
+    new Chart(document.getElementById('rasio'), { data: { labels: lab, datasets: [
+      { type: 'bar', label: 'Nilai (%)', data: val, backgroundColor: val.map(v => v > 100 ? '#e63946' : '#2a9d8f') },
+      { type: 'line', label: 'Batas', data: lab.map(() => 100), borderColor: '#000', pointRadius: 0 } ] } });
+
+    const P = <%- JSON.stringify(pareto) %>;
+    new Chart(document.getElementById('pareto'), { data: { labels: P.map(x => x.nama), datasets: [
+      { type: 'bar', label: 'Total skor risiko', data: P.map(x => x.nilai), backgroundColor: '#ffb703', yAxisID: 'y', order: 1 },
+      { type: 'line', label: '% kumulatif', data: P.map(x => x.kum), borderColor: '#1b2a41', yAxisID: 'y1', order: 0 } ] },
+      options: { scales: { y: { beginAtZero: true, grace: '15%', position: 'left', title: { display: true, text: 'Skor risiko' } }, y1: { position: 'right', min: 0, max: 100, title: { display: true, text: '% kumulatif' }, grid: { drawOnChartArea: false } } } } });
+
+    document.getElementById('btnAi').addEventListener('click', async () => {
+      const out = document.getElementById('hasilAi');
+      aiMuat(out);
+      try {
+        const r = await fetch('/inspeksi/<%= i.id %>/ai', { method: 'POST' });
+        const d = await r.json();
+        if (d.rekomendasi) out.innerHTML = renderAI(d.rekomendasi); else aiGalat(out, d.error || 'respons server tidak dikenali');
+      } catch (e) { aiGalat(out, 'tidak dapat menghubungi server.'); }
+    });
+  });
+</script>

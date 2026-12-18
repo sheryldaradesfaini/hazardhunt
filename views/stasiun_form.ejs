@@ -1,0 +1,8 @@
+<div class="card p-4" style="max-width:520px">
+  <h5>Ubah Stasiun</h5>
+  <form method="post" action="/stasiun/<%= s.id %>">
+    <input name="nama" class="form-control mb-2" value="<%= s.nama %>" required>
+    <input name="deskripsi" class="form-control mb-3" value="<%= s.deskripsi || '' %>">
+    <button class="btn btn-dark">Simpan</button> <a href="/" class="btn btn-link">Batal</a>
+  </form>
+</div>
