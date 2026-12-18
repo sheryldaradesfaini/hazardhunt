@@ -44,10 +44,5 @@
   <% }) %>
 </div>
 <script>
-  // Ingat nama pemain di browser
-  const p = new URLSearchParams(location.search).get('pemain');
-  try {
-    if (p) localStorage.setItem('hh_pemain', p);
-    else if (localStorage.getItem('hh_pemain')) location.replace('/?pemain=' + encodeURIComponent(localStorage.getItem('hh_pemain')));
-  } catch (e) {}
+ try { localStorage.removeItem('hh_pemain'); } catch (e) {}
 </script>
